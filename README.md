@@ -9,7 +9,18 @@ App web para comparar precios de alimentos y tecnología por ciudad y sector, y 
 | `index.html` | La app completa (interfaz y lógica) |
 | `datos.js` | Capa de datos: Supabase si está configurado; si no, modo local con datos de ejemplo |
 | `config.js` | Aquí van la URL y la clave anon de Supabase |
-| `supabase.sql` | Tablas, permisos, función `set_precio`, tiempo real y 27 tiendas de ejemplo |
+| `supabase.sql` | Tablas `precios_tiendas` y `precios_productos`, permisos, función `precios_set_precio`, tiempo real y 27 tiendas sin precios |
+
+## Base compartida (28-nov-2026)
+
+- EN VIVO: los precios se comparten entre todos. Tablas `precios_*` en el proyecto de Supabase **mi-dia** (`hlnxrveoytobqrwrbdvi`), de forma TEMPORAL: el plan gratuito permite 2 proyectos activos y ya están veltrion-pruebas y mi-dia.
+- Mudanza al proyecto «apps» cuando exista: correr `supabase.sql` allá, pasar los precios (`insert … select` desde mi-dia), cambiar URL y clave en `config.js`, subir `?v=` en index.html y `git push`. Luego borrar las tablas `precios_*` de mi-dia.
+- Arrancó SIN precios de ejemplo: solo cuenta lo que la gente reporta.
+
+## Lo que hace
+
+- Buscador que entiende nombres mal escritos («arros», «aseite», «sebolla», «papel igienico») y sugiere el nombre correcto mientras escribes; catálogo `CATALOGO` en index.html (~120 productos comunes) además de los que ya tienen precio.
+- Mi lista de mercado: se guarda en el navegador (`prec_lista`), cantidades, tachar lo que ya está en el carrito, total «todo en una tienda» frente a «cada cosa donde está más barata», enviar por WhatsApp y copiar.
 
 ## Probar en local (sin Supabase)
 
@@ -49,4 +60,4 @@ Abre la carpeta y pídele cambios, por ejemplo:
 
 ## Seguridad
 
-La clave anon es pública por diseño. Las políticas en `supabase.sql` permiten leer, agregar tiendas y artículos, y guardar precios solo mediante `set_precio` (que valida el rango). Nadie puede borrar ni editar directamente. Si la app se vuelve pública y masiva, conviene agregar login o un límite de peticiones.
+La clave anon es pública por diseño. Las políticas en `supabase.sql` permiten leer, agregar tiendas y artículos, y guardar precios solo mediante `precios_set_precio` (que valida el rango). Medido el 28-nov con la clave publicable: editar y borrar directo no tocan ninguna fila, una tienda nueva con precios se rechaza, y las tablas de Mi día no son accesibles. Nadie puede borrar ni editar directamente. Si la app se vuelve pública y masiva, conviene agregar login o un límite de peticiones.
