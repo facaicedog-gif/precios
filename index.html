@@ -49,6 +49,32 @@ p{margin:0}
 .sug .ch.pr{background:var(--okb);color:var(--ok)}
 .sug .nw{color:var(--blue);font-weight:700}
 .fixmsg button{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font-weight:700;font-size:inherit;cursor:pointer}
+/* promociones: el rojo-naranja es SOLO para el descuento (como «Hacer ya» en Mi día: lo único que grita) */
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.phead .sorts{background:#e9eef8}
+.promos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.promos>.empty,.promos>.pmore{grid-column:1/-1}
+.pmore{justify-self:center}
+.promo{text-align:left;background:var(--card);border:0;border-radius:20px;padding:14px 15px;box-shadow:var(--shadow);display:grid;gap:3px;font:inherit;color:var(--ink);cursor:pointer;min-height:0;transition:box-shadow .15s,transform .15s}
+.promo:hover{box-shadow:0 0 0 2px #fecaca,var(--shadow);transform:translateY(-1px)}
+.promo .ptop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.promo .dto{background:linear-gradient(135deg,#e5484d,#f97316);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;box-shadow:0 6px 14px -8px #e5484d}
+.promo .vence{font-size:12px;color:var(--mut);font-weight:700}
+.promo .vence.pronto{color:#b42318}
+.promo .pn{font-weight:700;line-height:1.25;margin-top:6px}
+.promo .pp{font-size:24px;font-weight:800;color:var(--noche);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.promo .pp s{font-size:13.5px;color:var(--mut);font-weight:600;margin-left:7px;letter-spacing:0}
+.promo .pt{font-size:13px;color:var(--mut)}
+.pill.hot{background:#fee2e2;color:#b42318}
+.ptag{margin-top:12px;font-size:13.5px;font-weight:700;color:#b42318;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:7px 11px}
+.ptag s,.row .s s{font-weight:500}
+.lpromo{color:#b42318;font-weight:700}
+.pck{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer;margin:0;width:fit-content}
+.pck input{width:20px;height:20px;min-height:0;accent-color:#e5484d}
+.pfields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pfields[hidden]{display:none}
+.promobox{display:grid;gap:10px}
+form.inlp{display:grid;gap:10px;margin:0}
 /* mi lista de mercado */
 .lhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
 .lacts{display:flex;flex-wrap:wrap;gap:6px}
@@ -216,6 +242,12 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px
  </div>
 </div></section>
 
+<section class="band" style="padding-bottom:0"><div class="wrap">
+ <div class="phead"><div><h2>🏷️ Promociones cerca de ti</h2><p class="lead" id="promoLead"></p></div>
+  <div class="sorts" id="promoCat" role="group" aria-label="Categoría de las promociones"><button type="button" data-pc="" aria-pressed="true">Todas</button><button type="button" data-pc="alimentos" aria-pressed="false">Alimentos</button><button type="button" data-pc="tecnologia" aria-pressed="false">Tecnología</button></div></div>
+ <div class="promos" id="promos"><div class="empty">Cargando promociones…</div></div>
+</div></section>
+
 <section class="band"><div class="wrap card">
  <div class="lhead"><div><h2>Mi lista de mercado</h2>
   <p class="lead">Arma tu lista, llévala en el celular y tacha lo que ya echaste al carrito. Te digo dónde te sale más barata.</p></div>
@@ -239,6 +271,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px
    <div><label for="pStore">Tienda</label><select id="pStore" required></select></div>
    <div><label for="pProd">Producto</label><select id="pProd" required></select></div>
    <div><label for="pVal">Precio (COP)</label><input id="pVal" type="number" inputmode="numeric" min="100" step="10" required placeholder="Ej. 4590"></div>
+   <div class="promobox" id="pPromo"></div>
    <button class="btn" type="submit">Guardar precio</button>
    <p class="msg" id="pMsg" aria-live="polite"></p>
   </form>
@@ -260,8 +293,8 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px
 <footer>Los precios los reportan las personas que usan la app; los marcados «ejemplo» son de prueba. Confirma en la tienda antes de comprar.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2"></script>
-<script src="datos.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="datos.js?v=3"></script>
 <script>
 {
 const CIUDADES={
@@ -304,10 +337,28 @@ function fillSelects(){
 const here=()=>myPos||CIUDADES[st.myCity]?.[st.mySector]||[3.45,-76.53];
 const sells=(t,c)=>t.tipo==="ambos"||t.tipo===c;
 
+// ═══ 2026-11-28 · PROMOCIONES ═══
+// Un precio puede traer a (precio de antes) y h (vence, AAAA-MM-DD, hora de Cali). Mientras no venza manda el precio de promoción;
+// cuando vence, el precio vigente vuelve a ser el de antes. Las fechas se comparan como texto en el huso de Cali (nunca new Date('AAAA-MM-DD')).
+const hoyCali=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota"}).format(new Date());
+const sumaDias=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fechaCorta=s=>{const[,m,d]=s.split("-").map(Number);return d+" "+MESES[m-1]};
+const venceTxt=h=>{const hoy=hoyCali();return h===hoy?"Vence hoy":h===sumaDias(hoy,1)?"Vence mañana":"Hasta el "+fechaCorta(h)};
+const pct=(p,a)=>Math.round((1-p/a)*100);
+function pv(t,id){
+ const x=t.precios?.[id];if(!(x?.p>0))return null;
+ if(x.a>0&&x.h){
+  if(x.h>=hoyCali())return{p:x.p,f:x.f,ej:x.ej,promo:true,antes:x.a,hasta:x.h};
+  return{p:x.a,f:x.f,ej:x.ej,vencio:true};
+ }
+ return{p:x.p,f:x.f,ej:x.ej};
+}
+
 function offers(prod,cat){
  const me=here();
- return tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector)&&sells(t,cat)&&t.precios?.[prod]?.p>0)
-  .map(t=>({t,p:t.precios[prod].p,f:t.precios[prod].f,ej:t.precios[prod].ej,d:hav(me,[t.lat,t.lng])}));
+ return tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector)&&sells(t,cat))
+  .map(t=>{const v=pv(t,prod);return v&&{t,...v,d:hav(me,[t.lat,t.lng])}}).filter(Boolean);
 }
 function render(){
  ls.set("prec_st",st);
@@ -316,7 +367,7 @@ function render(){
  $("rankTitle").textContent=`${prod.n} · ${st.fSector||st.fCity}`;
  if(!loaded){return}
  const me0=here();
- const noP=tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector)&&sells(t,st.cat)&&!(t.precios?.[st.prod]?.p>0))
+ const noP=tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector)&&sells(t,st.cat)&&!pv(t,st.prod))
   .map(t=>({t,d:hav(me0,[t.lat,t.lng])})).sort((a,b)=>a.d-b.d);
  const noRows=noP.map(o=>`<li class="row"><div><div class="n">${esc(o.t.nombre)}<span class="pill">sin precio</span></div>
    <div class="s">${esc(o.t.sector)} · ${km(o.d)}</div></div><div class="p">—</div>
@@ -326,7 +377,7 @@ function render(){
   $("winner").innerHTML=`<div class="empty">Aún no hay precios de <b>${esc(prod.n)}</b> en ${esc(st.fSector||st.fCity)}. Toca <b>Buscar precio</b> en las tiendas de la lista para consultarlo y guardarlo.
    <p class="links" style="margin-top:12px"><a href="${shop(prod.n)}" target="_blank" rel="noopener">Ver precios en Google Shopping</a></p></div>`;
   $("rank").innerHTML=noRows||`<li class="empty">No hay tiendas de ${st.cat==="alimentos"?"alimentos":"tecnología"} en este filtro. Agrega una abajo.</li>`;
-  $("dataNote").textContent="";renderLista();return;
+  $("dataNote").textContent="";renderLista();renderPromos();return;
  }
  const byP=[...list].sort((a,b)=>a.p-b.p||a.d-b.d);
  const best=byP[0],max=byP[byP.length-1].p,avg=list.reduce((s,o)=>s+o.p,0)/list.length;
@@ -338,21 +389,22 @@ function render(){
  $("winner").innerHTML=`<div class="tag" aria-live="polite"><span class="lab">Precio más bajo</span>
   <div class="price num"><small>COP</small>${cop(best.p).slice(1)}</div>
   <div class="store">${esc(best.t.nombre)}</div><div class="meta">${tagMeta(best)}</div>
-  <div class="save">${best.p<avg?`Ahorras ${cop(avg-best.p)} frente al promedio (${cop(avg)}) y ${cop(max-best.p)} frente al más caro.`:"Todos los precios reportados son iguales."}</div></div>
+  ${best.promo?`<div class="ptag">🏷️ Promoción −${pct(best.p,best.antes)}% · antes <s>${cop(best.antes)}</s> · ${venceTxt(best.hasta)}</div>`:""}
+  <div class="save">${best.p<avg?`Ahorras ${cop(avg-best.p)} frente al promedio (${cop(avg)}) y ${cop(max-best.p)} frente al más caro.`:list.length===1?"Es el único precio reportado por ahora. Reporta el de otra tienda para comparar.":"Todos los precios reportados son iguales."}</div></div>
   <div class="alts">
    ${near.t.id!==best.t.id?`<div class="alt">La más cercana: <b>${esc(near.t.nombre)}</b> a ${km(near.d)}, por ${cop(near.p)} (${cop(near.p-best.p)} más).</div>`:`<div class="alt">Además es la tienda más cercana a ti.</div>`}
    ${bal.t.id!==best.t.id&&bal.t.id!==near.t.id?`<div class="alt">Mejor equilibrio precio-distancia: <b>${esc(bal.t.nombre)}</b>, ${cop(bal.p)} a ${km(bal.d)}.</div>`:""}
   </div>`;
  const rows=st.sort==="precio"?byP:[...list].sort((a,b)=>a.d-b.d);
  $("rank").innerHTML=rows.map(o=>`<li class="row${o===best?" best":""}">
-   <div><div class="n">${esc(o.t.nombre)}${o.ej?'<span class="pill">ejemplo</span>':'<span class="pill ok">reportado</span>'}</div>
-   <div class="s">${esc(o.t.sector)} · ${km(o.d)}${o.f?" · "+esc(o.f):""}</div></div>
+   <div><div class="n">${esc(o.t.nombre)}${o.promo?`<span class="pill hot">🏷️ −${pct(o.p,o.antes)}%</span>`:o.ej?'<span class="pill">ejemplo</span>':'<span class="pill ok">reportado</span>'}</div>
+   <div class="s">${esc(o.t.sector)} · ${km(o.d)}${o.f?" · "+esc(o.f):""}${o.promo?` · antes <s>${cop(o.antes)}</s> · ${venceTxt(o.hasta).toLowerCase()}`:o.vencio?" · precio normal (la promo venció)":""}</div></div>
    <div class="p">${cop(o.p)}</div><div class="bar"><i style="width:${Math.max(6,o.p/max*100).toFixed(1)}%"></i></div>
    <div class="act"><button type="button" class="btn alt sm" data-buscar="${esc(o.t.id)}">Buscar precio</button></div>
    <div class="find" data-find="${esc(o.t.id)}" hidden></div></li>`).join("")+noRows;
  const nEj=list.filter(o=>o.ej).length;
  $("dataNote").textContent=nEj?`${nEj} de ${list.length} precios son de ejemplo para probar la app; reemplázalos reportando el precio real.`:`${list.length} precios reportados por usuarios.`;
- renderLista();
+ renderLista();renderPromos();
 }
 // ═══ 2026-11-28 · NOMBRES CORRECTOS AUNQUE SE ESCRIBAN MAL ═══
 // Catálogo de nombres sugeridos (además de los productos que ya tienen precios). Cada uno: [nombre, categoría, otras formas de decirlo].
@@ -423,7 +475,7 @@ function puntaje(q,p){
 }
 function candidatos(){const m=new Map();for(const p of PRODUCTOS)m.set(p.id,p);for(const p of CATALOGO)if(!m.has(p.id))m.set(p.id,p);return[...m.values()]}
 const sugerir=(q,max=7)=>candidatos().map(p=>({p,s:puntaje(q,p)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.p.n.length-b.p.n.length).slice(0,max);
-const conPrecio=id=>tiendas.some(t=>t.precios?.[id]?.p>0);
+const conPrecio=id=>tiendas.some(t=>pv(t,id));
 function resalta(n,q){const nq=norm(q),i=norm(n).indexOf(nq);return i<0||!nq?esc(n):esc(n.slice(0,i))+"<mark>"+esc(n.slice(i,i+nq.length))+"</mark>"+esc(n.slice(i+nq.length))}
 function resolver(raw){const r=sugerir(raw,1)[0];return r?{p:r.p,exact:r.s>=120}:{p:null}}
 function adivinaCat(raw){
@@ -481,8 +533,8 @@ const guardaLista=()=>ls.set("prec_lista",lista);
 const zonaTiendas=()=>tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector));
 function calculaLista(){
  const zona=zonaTiendas(),me=here();
- const mejor=id=>{let b=null;for(const t of zona){const v=t.precios?.[id]?.p;if(v>0&&(!b||v<b.p))b={t,p:v}}return b};
- const rows=zona.map(t=>{let have=0,total=0;for(const x of lista){const v=t.precios?.[x.id]?.p;if(v>0){have++;total+=v*x.q}}return{t,have,total,d:hav(me,[t.lat,t.lng])}})
+ const mejor=id=>{let b=null;for(const t of zona){const v=pv(t,id);if(v&&(!b||v.p<b.p))b={t,...v}}return b};
+ const rows=zona.map(t=>{let have=0,total=0;for(const x of lista){const v=pv(t,x.id);if(v){have++;total+=v.p*x.q}}return{t,have,total,d:hav(me,[t.lat,t.lng])}})
   .filter(r=>r.have).sort((a,b)=>b.have-a.have||a.total-b.total);
  let split=0,cubre=0;const donde=new Set();
  for(const x of lista){const b=mejor(x.id);if(b){split+=b.p*x.q;cubre++;donde.add(b.t.id)}}
@@ -495,7 +547,7 @@ function renderLista(){
  $("lProg").innerHTML=`<div class="lprog"><span>${hechos} de ${lista.length} en el carrito</span><div class="bar"><i style="width:${Math.round(hechos/lista.length*100)}%;background:linear-gradient(90deg,#34d399,var(--ok))"></i></div></div>`;
  L.innerHTML=lista.map((x,i)=>{const b=c.mejor(x.id);return`<li class="li${x.ok?" ok":""}" data-i="${i}">
   <input type="checkbox" class="ck"${x.ok?" checked":""} aria-label="Ya lo tengo: ${esc(x.n)}">
-  <div><div class="nm">${esc(x.n)}</div><div class="bp">${b?`Más barato: <b>${cop(b.p)}</b> en ${esc(b.t.nombre)}${x.q>1?` · ${x.q} = ${cop(b.p*x.q)}`:""}`:`Sin precio en ${zonaTxt} todavía`}</div></div>
+  <div><div class="nm">${esc(x.n)}</div><div class="bp">${b?`Más barato: <b>${cop(b.p)}</b> en ${esc(b.t.nombre)}${x.q>1?` · ${x.q} = ${cop(b.p*x.q)}`:""}${b.promo?` · <span class="lpromo">🏷️ promo ${venceTxt(b.hasta).toLowerCase()}</span>`:""}`:`Sin precio en ${zonaTxt} todavía`}</div></div>
   <div class="qty"><button type="button" data-q="-1" aria-label="Uno menos de ${esc(x.n)}">−</button><span>${x.q}</span><button type="button" data-q="1" aria-label="Uno más de ${esc(x.n)}">+</button></div>
   <button type="button" class="del" data-del aria-label="Quitar ${esc(x.n)} de la lista">×</button></li>`}).join("");
  if(!c.win){$("lRes").innerHTML=`<div class="empty">Aún no hay precios de estos productos en ${zonaTxt}. Repórtalos abajo o con «Buscar precio» y aquí verás dónde te sale más barato.</div>`;return}
@@ -513,7 +565,7 @@ function agregarALista(p,q){
 }
 function textoLista(){
  const c=calculaLista();
- const ls_=lista.map(x=>{const b=c.mejor(x.id);return`${x.ok?"✅":"⬜"} ${x.q>1?x.q+" × ":""}${x.n}${b?` — ${cop(b.p)} en ${b.t.nombre}`:""}`});
+ const ls_=lista.map(x=>{const b=c.mejor(x.id);return`${x.ok?"✅":"⬜"} ${x.q>1?x.q+" × ":""}${x.n}${b?` — ${cop(b.p)} en ${b.t.nombre}${b.promo?` 🏷️ promo hasta el ${fechaCorta(b.hasta)}`:""}`:""}`});
  let t="🛒 Mi lista de mercado\n\n"+ls_.join("\n");
  if(c.win)t+=`\n\nTodo en ${c.win.t.nombre}: ${cop(c.win.total)} (${c.win.have} de ${lista.length} productos)`;
  return t+"\n\n"+location.origin+location.pathname;
@@ -568,10 +620,58 @@ const BUSCA={
 const linkFor=(t,q)=>{const k=t.nombre.toLowerCase().split(" ")[0];return (BUSCA[k]||(x=>g("",t.nombre+" "+x)))(q)};
 const shop=q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q+" Colombia");
 const today=()=>new Date().toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"});
-async function savePrice(id,prod,val){
+async function savePrice(id,prod,val,promo){
  if(!db)throw{code:"nodb"};
- await db.doc("tiendas/"+id).update({precios:{[prod]:{p:val,f:today(),ej:false}}});
+ const v={p:val,f:today(),ej:false};if(promo){v.a=promo.a;v.h=promo.h}
+ await db.doc("tiendas/"+id).update({precios:{[prod]:v}});
 }
+// mensajes del servidor que sí conviene mostrar tal cual (validaciones de la promoción y del precio)
+const errTxt=(err,def)=>err?.code==="nodb"?"No hay conexión con la base de datos.":err?.code==="invalid_argument"?"No tienes permiso para guardar precios.":/antes|vencer|rango/i.test(err?.message||"")?err.message+".":def;
+// casilla «Es promoción» (sirve para el formulario de abajo y para la cajita de «Buscar precio»)
+const promoHTML=`<label class="pck"><input type="checkbox" class="esPromo"> 🏷️ Es promoción</label>
+ <div class="pfields" hidden><div><label>Antes costaba</label><input type="number" class="pAntes" inputmode="numeric" min="100" step="10" placeholder="Ej. 5990"></div>
+ <div><label>Válida hasta</label><input type="date" class="pHasta"></div></div>`;
+function armaPromo(form){
+ const ck=form.querySelector(".esPromo"),f=form.querySelector(".pfields"),h=form.querySelector(".pHasta");
+ ck.onchange=()=>{f.hidden=!ck.checked;if(ck.checked){const hoy=hoyCali();h.min=hoy;h.max=sumaDias(hoy,60);if(!h.value)h.value=sumaDias(hoy,7);form.querySelector(".pAntes").focus()}};
+}
+function leerPromo(form,val){
+ const ck=form.querySelector(".esPromo");if(!ck?.checked)return{ok:true,promo:null};
+ const a=Math.round(+form.querySelector(".pAntes").value),h=form.querySelector(".pHasta").value,hoy=hoyCali();
+ if(!(a>val))return{ok:false,msg:"El precio de antes debe ser mayor que el de promoción."};
+ if(a>val*10)return{ok:false,msg:"Revisa el precio de antes: es demasiado alto."};
+ if(!h||h<hoy||h>sumaDias(hoy,60))return{ok:false,msg:"Elige hasta cuándo va la promoción (máximo 60 días)."};
+ return{ok:true,promo:{a,h}};
+}
+function limpiaPromo(form){const ck=form.querySelector(".esPromo");if(!ck)return;ck.checked=false;form.querySelector(".pfields").hidden=true;form.querySelector(".pAntes").value="";form.querySelector(".pHasta").value=""}
+
+// sección «Promociones cerca de ti»
+const nombreDe=id=>(PRODUCTOS.find(p=>p.id===id)||CATALOGO.find(p=>p.id===id)||{n:id}).n;
+const prodDe=id=>PRODUCTOS.find(p=>p.id===id)||CATALOGO.find(p=>p.id===id);
+let verTodasPromos=false;
+function renderPromos(){
+ if(!loaded)return;
+ const me=here(),hoy=hoyCali(),zona=zonaTiendas(),out=[];
+ for(const t of zona)for(const id in t.precios||{}){const v=pv(t,id);if(!v?.promo)continue;const p=prodDe(id);
+  if(st.pcat&&(p?p.c:null)!==st.pcat)continue;out.push({t,id,...v,dto:pct(v.p,v.antes),d:hav(me,[t.lat,t.lng])})}
+ out.sort((a,b)=>b.dto-a.dto||a.hasta.localeCompare(b.hasta)||a.d-b.d);
+ for(const b of $("promoCat").children)b.setAttribute("aria-pressed",b.dataset.pc===(st.pcat||""));
+ const zt=esc(st.fSector||st.fCity);
+ $("promoLead").textContent=out.length?`${out.length} ${out.length===1?"promoción vigente":"promociones vigentes"} en ${st.fSector||st.fCity}, de mayor a menor descuento. Toca una para comparar ese producto.`:"Las que reporta la gente, ordenadas por descuento. Se quitan solas cuando vencen.";
+ if(!out.length){$("promos").innerHTML=`<div class="empty">Aún no hay promociones reportadas en ${zt}. Cuando veas una en la tienda, en un folleto o en una app, guárdala marcando <b>🏷️ Es promoción</b> al reportar el precio.</div>`;return}
+ const vis=verTodasPromos?out:out.slice(0,8);
+ $("promos").innerHTML=vis.map(o=>`<button type="button" class="promo" data-pid="${esc(o.id)}">
+  <span class="ptop"><span class="dto">−${o.dto}%</span><span class="vence${o.hasta<=sumaDias(hoy,1)?" pronto":""}">${venceTxt(o.hasta)}</span></span>
+  <span class="pn">${esc(nombreDe(o.id))}</span>
+  <span class="pp">${cop(o.p)}<s>${cop(o.antes)}</s></span>
+  <span class="pt">${esc(o.t.nombre)} · ${km(o.d)}</span></button>`).join("")+
+  (out.length>8?`<button type="button" class="btn alt sm pmore" data-pmore>${verTodasPromos?"Ver menos":`Ver las ${out.length} promociones`}</button>`:"");
+}
+$("promos").onclick=e=>{
+ if(e.target.closest("[data-pmore]")){verTodasPromos=!verTodasPromos;renderPromos();return}
+ const b=e.target.closest("[data-pid]");if(!b)return;const p=prodDe(b.dataset.pid);if(p)verProd(p);
+};
+$("promoCat").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.pcat=b.dataset.pc;ls.set("prec_st",st);renderPromos()};
 $("rank").onclick=e=>{
  const b=e.target.closest("[data-buscar]");if(!b)return;
  const id=b.dataset.buscar,box=document.querySelector(`[data-find="${CSS.escape(id)}"]`),t=tiendas.find(x=>x.id===id);
@@ -581,15 +681,17 @@ $("rank").onclick=e=>{
  box.innerHTML=`<p>1. Abre la búsqueda y mira el precio de <b>${esc(prod.n)}</b>:</p>
   <p class="links"><a href="${linkFor(t,prod.n)}" target="_blank" rel="noopener">Buscar en ${esc(t.nombre.split(" ")[0])}</a><a href="${shop(prod.n)}" target="_blank" rel="noopener">Comparar en Google Shopping</a></p>
   <p>2. Escribe el precio que viste y guárdalo:</p>
-  <form class="inl"><input type="number" inputmode="numeric" min="100" step="10" required placeholder="Precio en COP" aria-label="Precio encontrado"><button class="btn" type="submit">Guardar</button></form>
+  <form class="inlp"><div class="inl"><input type="number" class="pval" inputmode="numeric" min="100" step="10" required placeholder="Precio en COP" aria-label="Precio encontrado"><button class="btn" type="submit">Guardar</button></div>${promoHTML}</form>
   <p class="msg" aria-live="polite"></p>`;
  box.hidden=false;
- box.querySelector("form").onsubmit=async ev=>{
-  ev.preventDefault();const inp=box.querySelector("input"),m=box.querySelector(".msg"),val=Math.round(+inp.value);
+ const fm=box.querySelector("form");armaPromo(fm);
+ fm.onsubmit=async ev=>{
+  ev.preventDefault();const inp=box.querySelector(".pval"),m=box.querySelector(".msg"),val=Math.round(+inp.value);
   if(!(val>=100)){m.textContent="Escribe un precio válido.";return}
+  const pr=leerPromo(fm,val);if(!pr.ok){m.textContent=pr.msg;return}
   m.textContent="Guardando…";
-  try{await savePrice(id,st.prod,val);m.textContent="Guardado."}
-  catch(err){m.textContent=err?.code==="nodb"?"No hay conexión con la base de datos.":err?.code==="invalid_argument"?"No tienes permiso para guardar precios.":"No se pudo guardar; intenta de nuevo."}
+  try{await savePrice(id,st.prod,val,pr.promo);m.textContent=pr.promo?"Promoción guardada. ¡Gracias!":"Guardado."}
+  catch(err){m.textContent=errTxt(err,"No se pudo guardar; intenta de nuevo.")}
  };
  box.querySelector("input").focus();
 };
@@ -627,6 +729,7 @@ $("fCat").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.cat=b.d
 document.querySelector(".sorts").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sort=b.dataset.s;fillSelects();render()};
 $("sCity").onchange=()=>{$("sSector").innerHTML=opts(Object.keys(CIUDADES[$("sCity").value]),"")};
 $("pStore").onchange=updProdForm;
+$("pPromo").innerHTML=promoHTML;armaPromo($("fPrice"));
 $("gps").onclick=()=>{
  const m=$("gpsMsg");
  if(!navigator.geolocation){m.textContent="Tu navegador no comparte ubicación aquí; elige tu sector.";return}
@@ -644,10 +747,11 @@ $("fPrice").onsubmit=async e=>{
  const id=$("pStore").value,prod=$("pProd").value,val=Math.round(+$("pVal").value);
  if(!db){m.textContent="No hay conexión con la base de datos.";return}
  if(!(val>=100)){m.textContent="Escribe un precio válido.";return}
+ const pr=leerPromo($("fPrice"),val);if(!pr.ok){m.textContent=pr.msg;return}
  m.textContent="Guardando…";
- try{await savePrice(id,prod,val);
-  m.textContent="Precio guardado. ¡Gracias!";$("pVal").value="";}
- catch(err){m.textContent=err?.code==="invalid_argument"?"No tienes permiso para guardar precios en esta app.":"No se pudo guardar; intenta de nuevo."}
+ try{await savePrice(id,prod,val,pr.promo);
+  m.textContent=pr.promo?"Promoción guardada. ¡Gracias!":"Precio guardado. ¡Gracias!";$("pVal").value="";limpiaPromo($("fPrice"));}
+ catch(err){m.textContent=errTxt(err,"No se pudo guardar; intenta de nuevo.")}
 };
 $("fStore").onsubmit=async e=>{
  e.preventDefault();const m=$("sMsg");

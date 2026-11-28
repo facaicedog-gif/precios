@@ -33,29 +33,28 @@ create policy "leer productos" on public.precios_productos for select to anon, a
 drop policy if exists "crear productos" on public.precios_productos;
 create policy "crear productos" on public.precios_productos for insert to anon, authenticated with check (true);
 
--- Guardar un precio: solo por esta función (valida y escribe solo ese producto).
-create or replace function public.precios_set_precio(p_tienda text, p_producto text, p_valor integer, p_fecha text default '')
-returns void
-language plpgsql
-security definer
-set search_path = public
-as $$
+-- Guardar un precio (y si es promoción: precio de antes + fecha de vencimiento). Solo por esta función.
+create or replace function public.precios_set_precio(
+  p_tienda text, p_producto text, p_valor integer, p_fecha text default '',
+  p_antes integer default null, p_hasta date default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  hoy date := (now() at time zone 'America/Bogota')::date;
+  obj jsonb;
 begin
-  if p_valor is null or p_valor < 100 or p_valor > 100000000 then
-    raise exception 'Precio fuera de rango';
+  if p_valor is null or p_valor < 100 or p_valor > 100000000 then raise exception 'Precio fuera de rango'; end if;
+  if p_producto !~ '^[a-z0-9-]{1,45}$' then raise exception 'Producto inválido'; end if;
+  obj := jsonb_build_object('p', p_valor, 'f', left(coalesce(p_fecha,''), 20), 'ej', false);
+  if p_antes is not null then
+    if p_antes <= p_valor or p_antes > p_valor * 10 then raise exception 'El precio de antes debe ser mayor que el de promoción'; end if;
+    if p_hasta is null or p_hasta < hoy or p_hasta > hoy + 60 then raise exception 'La promoción debe vencer entre hoy y 60 días'; end if;
+    obj := obj || jsonb_build_object('a', p_antes, 'h', to_char(p_hasta, 'YYYY-MM-DD'));
   end if;
-  if p_producto !~ '^[a-z0-9-]{1,45}$' then
-    raise exception 'Producto inválido';
-  end if;
-  update public.precios_tiendas
-     set precios = jsonb_set(precios, array[p_producto],
-                   jsonb_build_object('p', p_valor, 'f', left(coalesce(p_fecha,''), 20), 'ej', false), true)
-   where id = p_tienda;
+  update public.precios_tiendas set precios = jsonb_set(precios, array[p_producto], obj, true) where id = p_tienda;
   if not found then raise exception 'Tienda no existe'; end if;
-end;
-$$;
-revoke all on function public.precios_set_precio(text,text,integer,text) from public;
-grant execute on function public.precios_set_precio(text,text,integer,text) to anon, authenticated;
+end; $$;
+revoke all on function public.precios_set_precio(text,text,integer,text,integer,date) from public;
+grant execute on function public.precios_set_precio(text,text,integer,text,integer,date) to anon, authenticated;
 
 -- Tiempo real (para ver precios nuevos sin recargar)
 do $$ begin

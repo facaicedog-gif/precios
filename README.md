@@ -20,6 +20,7 @@ App web para comparar precios de alimentos y tecnología por ciudad y sector, y 
 ## Lo que hace
 
 - Buscador que entiende nombres mal escritos («arros», «aseite», «sebolla», «papel igienico») y sugiere el nombre correcto mientras escribes; catálogo `CATALOGO` en index.html (~120 productos comunes) además de los que ya tienen precio.
+- Promociones (28-nov): al reportar un precio, casilla «🏷️ Es promoción» con «antes costaba» y «válida hasta» (máx. 60 días). Se guardan como `a` y `h` dentro del precio; `pv()` en index.html da el precio vigente (si la promo venció, vuelve al de antes). Sección «Promociones cerca de ti» ordenada por % de descuento.
 - Mi lista de mercado: se guarda en el navegador (`prec_lista`), cantidades, tachar lo que ya está en el carrito, total «todo en una tienda» frente a «cada cosa donde está más barata», enviar por WhatsApp y copiar.
 
 ## Probar en local (sin Supabase)

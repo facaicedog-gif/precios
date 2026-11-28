@@ -99,7 +99,7 @@
           async update(obj) {
             const [prod, v] = Object.entries(obj.precios || {})[0] || [];
             if (!prod) return;
-            const { error } = await sb.rpc("precios_set_precio", { p_tienda: id, p_producto: prod, p_valor: Math.round(v.p), p_fecha: String(v.f || "").slice(0, 20) });
+            const { error } = await sb.rpc("precios_set_precio", { p_tienda: id, p_producto: prod, p_valor: Math.round(v.p), p_fecha: String(v.f || "").slice(0, 20), p_antes: v.a ? Math.round(v.a) : null, p_hasta: v.h || null });
             if (error) fail(error);
             reload(col);
           }
