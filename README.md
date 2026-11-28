@@ -13,8 +13,8 @@ App web para comparar precios de alimentos y tecnología por ciudad y sector, y 
 
 ## Base compartida (28-nov-2026)
 
-- EN VIVO: los precios se comparten entre todos. Tablas `precios_*` en el proyecto de Supabase **mi-dia** (`hlnxrveoytobqrwrbdvi`), de forma TEMPORAL: el plan gratuito permite 2 proyectos activos y ya están veltrion-pruebas y mi-dia.
-- Mudanza al proyecto «apps» cuando exista: correr `supabase.sql` allá, pasar los precios (`insert … select` desde mi-dia), cambiar URL y clave en `config.js`, subir `?v=` en index.html y `git push`. Luego borrar las tablas `precios_*` de mi-dia.
+- EN VIVO: los precios se comparten entre todos. Tablas `precios_*` en el proyecto de Supabase **mi-dia** (`hlnxrveoytobqrwrbdvi`), DEFINITIVO (decisión de Fabián, 28-nov: «Dejarla en mi-dia»). El plan gratuito permite 2 proyectos activos (veltrion-pruebas y mi-dia).
+- Si algún día se muda a otro proyecto: correr `supabase.sql` allá, pasar los precios (`insert … select` desde mi-dia), cambiar URL y clave en `config.js`, subir `?v=` en index.html y `git push`. Luego borrar las tablas `precios_*` de mi-dia.
 - Arrancó SIN precios de ejemplo: solo cuenta lo que la gente reporta.
 
 ## Lo que hace

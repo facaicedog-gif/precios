@@ -1,6 +1,6 @@
 // Configuración de la app "¿Dónde está más barato?"
-// Base compartida: tablas precios_* en el proyecto de Supabase "mi-dia" (hlnxrveoytobqrwrbdvi), de forma TEMPORAL
-// hasta que exista el proyecto "apps"; para mudarla basta con cambiar estos dos valores y correr supabase.sql allá.
+// Base compartida: tablas precios_* en el proyecto de Supabase "mi-dia" (hlnxrveoytobqrwrbdvi), de forma definitiva (decisión 28-nov)
+// Para mudarla a otro proyecto basta con cambiar estos dos valores y correr supabase.sql allá.
 // Si los dejas vacíos, la app funciona en MODO LOCAL: los datos quedan solo en este navegador.
 window.APP_CONFIG = {
   SUPABASE_URL: "https://hlnxrveoytobqrwrbdvi.supabase.co",
