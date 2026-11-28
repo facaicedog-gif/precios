@@ -1,7 +1,7 @@
 -- ¿Dónde está más barato? — esquema para Supabase
 -- Pégalo completo en Supabase → SQL Editor → Run.
 
-create table if not exists public.tiendas (
+create table if not exists public.precios_tiendas (
   id text primary key,
   nombre text not null check (char_length(nombre) between 1 and 60),
   ciudad text not null check (char_length(ciudad) <= 40),
@@ -13,28 +13,28 @@ create table if not exists public.tiendas (
   creado timestamptz not null default now()
 );
 
-create table if not exists public.productos (
+create table if not exists public.precios_productos (
   id text primary key check (id ~ '^[a-z0-9-]{1,45}$'),
   n text not null check (char_length(n) between 2 and 70),
   c text not null check (c in ('alimentos','tecnologia')),
   creado timestamptz not null default now()
 );
 
-alter table public.tiendas enable row level security;
-alter table public.productos enable row level security;
+alter table public.precios_tiendas enable row level security;
+alter table public.precios_productos enable row level security;
 
 -- Todos leen; cualquiera puede agregar tiendas y artículos. Nadie edita/borra directo.
-drop policy if exists "leer tiendas" on public.tiendas;
-create policy "leer tiendas" on public.tiendas for select to anon, authenticated using (true);
-drop policy if exists "crear tiendas" on public.tiendas;
-create policy "crear tiendas" on public.tiendas for insert to anon, authenticated with check (precios = '{}'::jsonb);
-drop policy if exists "leer productos" on public.productos;
-create policy "leer productos" on public.productos for select to anon, authenticated using (true);
-drop policy if exists "crear productos" on public.productos;
-create policy "crear productos" on public.productos for insert to anon, authenticated with check (true);
+drop policy if exists "leer tiendas" on public.precios_tiendas;
+create policy "leer tiendas" on public.precios_tiendas for select to anon, authenticated using (true);
+drop policy if exists "crear tiendas" on public.precios_tiendas;
+create policy "crear tiendas" on public.precios_tiendas for insert to anon, authenticated with check (precios = '{}'::jsonb);
+drop policy if exists "leer productos" on public.precios_productos;
+create policy "leer productos" on public.precios_productos for select to anon, authenticated using (true);
+drop policy if exists "crear productos" on public.precios_productos;
+create policy "crear productos" on public.precios_productos for insert to anon, authenticated with check (true);
 
 -- Guardar un precio: solo por esta función (valida y escribe solo ese producto).
-create or replace function public.set_precio(p_tienda text, p_producto text, p_valor integer, p_fecha text default '')
+create or replace function public.precios_set_precio(p_tienda text, p_producto text, p_valor integer, p_fecha text default '')
 returns void
 language plpgsql
 security definer
@@ -47,24 +47,24 @@ begin
   if p_producto !~ '^[a-z0-9-]{1,45}$' then
     raise exception 'Producto inválido';
   end if;
-  update public.tiendas
+  update public.precios_tiendas
      set precios = jsonb_set(precios, array[p_producto],
                    jsonb_build_object('p', p_valor, 'f', left(coalesce(p_fecha,''), 20), 'ej', false), true)
    where id = p_tienda;
   if not found then raise exception 'Tienda no existe'; end if;
 end;
 $$;
-revoke all on function public.set_precio(text,text,integer,text) from public;
-grant execute on function public.set_precio(text,text,integer,text) to anon, authenticated;
+revoke all on function public.precios_set_precio(text,text,integer,text) from public;
+grant execute on function public.precios_set_precio(text,text,integer,text) to anon, authenticated;
 
 -- Tiempo real (para ver precios nuevos sin recargar)
 do $$ begin
-  begin alter publication supabase_realtime add table public.tiendas; exception when duplicate_object then null; end;
-  begin alter publication supabase_realtime add table public.productos; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.precios_tiendas; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.precios_productos; exception when duplicate_object then null; end;
 end $$;
 
 -- Datos de ejemplo (27 tiendas en Cali, Bogotá y Medellín, precios marcados "ej": true)
-insert into public.tiendas (id,nombre,ciudad,sector,tipo,lat,lng,precios) values
+insert into public.precios_tiendas (id,nombre,ciudad,sector,tipo,lat,lng,precios) values
   ('cal-d1','D1 Sur','Cali','Sur','alimentos',3.37168,-76.53147,'{"arroz": {"p": 4090, "f": "", "ej": true}, "huevos": {"p": 14740, "f": "", "ej": true}, "leche": {"p": 3740, "f": "", "ej": true}, "cafe": {"p": 15940, "f": "", "ej": true}, "pollo": {"p": 11390, "f": "", "ej": true}, "papa": {"p": 2440, "f": "", "ej": true}, "azucar": {"p": 3790, "f": "", "ej": true}}'::jsonb),
   ('cal-ara','Ara Norte','Cali','Norte','alimentos',3.47657,-76.53225,'{"arroz": {"p": 4390, "f": "", "ej": true}, "huevos": {"p": 16640, "f": "", "ej": true}, "aceite": {"p": 9690, "f": "", "ej": true}, "cafe": {"p": 16440, "f": "", "ej": true}, "pollo": {"p": 12640, "f": "", "ej": true}, "papa": {"p": 2540, "f": "", "ej": true}, "azucar": {"p": 3990, "f": "", "ej": true}}'::jsonb),
   ('cal-exito','Éxito Oriente','Cali','Oriente','alimentos',3.42746,-76.48424,'{"huevos": {"p": 18440, "f": "", "ej": true}, "leche": {"p": 4340, "f": "", "ej": true}, "aceite": {"p": 11340, "f": "", "ej": true}, "cafe": {"p": 20290, "f": "", "ej": true}, "pollo": {"p": 13590, "f": "", "ej": true}, "papa": {"p": 2890, "f": "", "ej": true}, "azucar": {"p": 4790, "f": "", "ej": true}}'::jsonb),

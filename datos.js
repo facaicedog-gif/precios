@@ -53,13 +53,15 @@
   // ---------- MODO SUPABASE ----------
   function remoto(url, key) {
     const sb = window.supabase.createClient(url, key);
+    // tablas con prefijo: el proyecto "apps" de Supabase aloja varias apps
+    const T = { tiendas: "precios_tiendas", productos: "precios_productos" };
     const subs = { tiendas: [], productos: [] };
     const fromRow = {
       tiendas: r => ({ id: r.id, data: { nombre: r.nombre, ciudad: r.ciudad, sector: r.sector, tipo: r.tipo, lat: r.lat, lng: r.lng, precios: r.precios || {} } }),
       productos: r => ({ id: r.id, data: { n: r.n, c: r.c } })
     };
     async function reload(col) {
-      const { data, error } = await sb.from(col).select("*").limit(5000);
+      const { data, error } = await sb.from(T[col]).select("*").limit(5000);
       if (error) { subs[col].forEach(s => s.err && s.err({ code: "unavailable", message: error.message })); return; }
       const rows = data.map(fromRow[col]);
       subs[col].forEach(s => s.cb(snap(rows)));
@@ -68,8 +70,8 @@
     const soon = col => { clearTimeout(tRel[col]); tRel[col] = setTimeout(() => reload(col), 300); };
     // Tiempo real: recarga cuando otro usuario cambia algo
     sb.channel("precios-app")
-      .on("postgres_changes", { event: "*", schema: "public", table: "tiendas" }, () => soon("tiendas"))
-      .on("postgres_changes", { event: "*", schema: "public", table: "productos" }, () => soon("productos"))
+      .on("postgres_changes", { event: "*", schema: "public", table: T.tiendas }, () => soon("tiendas"))
+      .on("postgres_changes", { event: "*", schema: "public", table: T.productos }, () => soon("productos"))
       .subscribe();
     const fail = error => { throw { code: /permission|policy|violates/i.test(error.message) ? "invalid_argument" : "unavailable", message: error.message }; };
 
@@ -80,7 +82,7 @@
           onSnapshot(cb, err) { const s = { cb, err }; subs[col].push(s); reload(col); return () => { subs[col] = subs[col].filter(x => x !== s); }; },
           async add(obj) {
             const id = "t-" + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now().toString(36));
-            const { error } = await sb.from(col).insert({ id, nombre: obj.nombre, ciudad: obj.ciudad, sector: obj.sector, tipo: obj.tipo, lat: obj.lat, lng: obj.lng, precios: {} });
+            const { error } = await sb.from(T[col]).insert({ id, nombre: obj.nombre, ciudad: obj.ciudad, sector: obj.sector, tipo: obj.tipo, lat: obj.lat, lng: obj.lng, precios: {} });
             if (error) fail(error);
             reload(col); return { id };
           }
@@ -90,14 +92,14 @@
         const [col, id] = path.split("/");
         return {
           async set(obj) {
-            const { error } = await sb.from(col).upsert({ id, n: obj.n, c: obj.c }, { onConflict: "id", ignoreDuplicates: true });
+            const { error } = await sb.from(T[col]).upsert({ id, n: obj.n, c: obj.c }, { onConflict: "id", ignoreDuplicates: true });
             if (error) fail(error);
             reload(col);
           },
           async update(obj) {
             const [prod, v] = Object.entries(obj.precios || {})[0] || [];
             if (!prod) return;
-            const { error } = await sb.rpc("set_precio", { p_tienda: id, p_producto: prod, p_valor: Math.round(v.p), p_fecha: String(v.f || "").slice(0, 20) });
+            const { error } = await sb.rpc("precios_set_precio", { p_tienda: id, p_producto: prod, p_valor: Math.round(v.p), p_fecha: String(v.f || "").slice(0, 20) });
             if (error) fail(error);
             reload(col);
           }

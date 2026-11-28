@@ -33,9 +33,51 @@ p{margin:0}
 .lead{color:var(--mut);font-size:15px}
 
 /* ── encabezado ── */
-.top{position:relative;background:linear-gradient(150deg,#0b1f5c 0%,#1D4ED8 62%,#3b82f6 100%);color:#fff;border-radius:0 0 32px 32px;overflow:hidden;padding-bottom:clamp(64px,8vw,84px)}
-.top::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(246,196,69,.42),transparent 68%);pointer-events:none}
-.top .wrap{position:relative;z-index:1}
+.top{position:relative;background:linear-gradient(150deg,#0b1f5c 0%,#1D4ED8 62%,#3b82f6 100%);color:#fff;border-radius:0 0 32px 32px;padding-bottom:clamp(64px,8vw,84px)}
+/* sin overflow:hidden: así las sugerencias del buscador pueden salir del encabezado. El destello va en ::before para quedar detrás. */
+.top::before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(246,196,69,.42),transparent 68%);pointer-events:none}
+.top .wrap{position:relative}
+/* sugerencias de productos (tolerantes a errores de escritura) */
+.sugw{position:relative;flex:1}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 24px 48px -20px rgba(11,31,92,.55),0 0 0 1px var(--line);list-style:none;margin:0;padding:6px;max-height:340px;overflow:auto}
+.sug[hidden]{display:none}
+.sug .sh{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);padding:6px 10px 4px;cursor:default}
+.sug li[role=option]{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-size:15px}
+.sug li[role=option][aria-selected=true],.sug li[role=option]:hover{background:var(--blue-t)}
+.sug li mark{background:none;color:var(--blue);font-weight:800}
+.sug .ch{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.sug .ch.pr{background:var(--okb);color:var(--ok)}
+.sug .nw{color:var(--blue);font-weight:700}
+.fixmsg button{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font-weight:700;font-size:inherit;cursor:pointer}
+/* mi lista de mercado */
+.lhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.lacts{display:flex;flex-wrap:wrap;gap:6px}
+.ladd{display:flex;gap:8px;margin-top:16px;align-items:stretch}
+.ladd #lqty{width:76px;flex:none;text-align:center}
+.lprog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:var(--mut);font-weight:600}
+.lprog .bar{flex:1;height:8px}
+.lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--soft)}
+.li .ck{width:26px;height:26px;min-height:0;accent-color:var(--ok);margin:0}
+.li .nm{font-weight:700;line-height:1.25}
+.li .bp{font-size:13px;color:var(--mut);margin-top:2px}
+.li .bp b{color:var(--ok)}
+.li.ok{background:#f6f8fc}
+.li.ok .nm{text-decoration:line-through;color:var(--mut)}
+.qty{display:flex;align-items:center;background:#fff;border-radius:11px;box-shadow:0 0 0 1px var(--line)}
+.qty button{min-height:36px;width:34px;padding:0;background:none;color:var(--blue);font-size:18px}
+.qty span{min-width:22px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.li .del{min-height:36px;width:36px;padding:0;background:none;color:var(--mut);font-size:20px;border-radius:10px}
+.li .del:hover{background:#fde8e8;color:#b42318}
+.lres{margin-top:16px;display:grid;gap:12px}
+.lwin{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.lbox{border-radius:16px;padding:14px;background:#fffaeb;box-shadow:inset 0 0 0 1.5px #f3d9a4}
+.lbox.split{background:var(--okb);box-shadow:inset 0 0 0 1.5px var(--okl)}
+.lbox small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8a5300}
+.lbox.split small{color:var(--ok)}
+.lbox b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--noche);margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.lbox span{font-size:13.5px;color:var(--mut)}
+@media(max-width:600px){.li{grid-template-columns:auto minmax(0,1fr) auto}.li .del{grid-column:3;grid-row:1}.li .qty{grid-column:2/4;justify-self:start}.ladd{flex-wrap:wrap}.ladd .sugw{flex:1 1 100%}.ladd .btn{flex:1}}
 .brand{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe29a;margin-bottom:10px}
 .brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--oro),var(--oro2));display:grid;place-items:center;font-style:normal;color:var(--noche);font-size:15px;box-shadow:0 6px 14px -6px var(--oro2)}
 .top .sub{font-size:16px;max-width:60ch;color:rgba(255,255,255,.84);margin-top:8px}
@@ -130,7 +172,7 @@ form{display:grid;gap:12px;margin-top:14px}
 .empty b{color:var(--ink)}
 footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.srow{flex-wrap:wrap}.srow input{flex:1 1 100%}.srow .btn{flex:1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}tr.win td:first-child::after{content:""}}
+@media(max-width:600px){.srow{flex-wrap:wrap}.srow .sugw{flex:1 1 100%}.srow .btn{flex:1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}tr.win td:first-child::after{content:""}}
 @media(prefers-reduced-motion:no-preference){.tag{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.4}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -157,8 +199,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px
   </div>
   <form id="fSearch" class="search" role="search">
    <label for="q">¿Qué artículo quieres buscar?</label>
-   <div class="srow"><input id="q" list="prodList" autocomplete="off" maxlength="70" placeholder="Ej. Freidora de aire 4 L, atún en lata, mouse inalámbrico"><button class="btn oro" type="submit">Buscar</button></div>
-   <datalist id="prodList"></datalist>
+   <div class="srow"><div class="sugw"><input id="q" autocomplete="off" spellcheck="false" maxlength="70" placeholder="Ej. Freidora de aire, atún en lata, mouse inalámbrico" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list"><ul class="sug" id="qsug" role="listbox" hidden></ul></div><button class="btn oro" type="submit">Buscar</button></div>
    <p class="msg" id="qMsg" aria-live="polite"></p>
   </form>
  </div>
@@ -176,10 +217,18 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 16px 36px
 </div></section>
 
 <section class="band"><div class="wrap card">
- <h2>Tu canasta</h2>
- <p class="lead">Marca lo que vas a comprar y te digo en qué tienda pagas menos por todo junto.</p>
- <div class="checks" id="basketChecks"></div>
- <div id="basket"></div>
+ <div class="lhead"><div><h2>Mi lista de mercado</h2>
+  <p class="lead">Arma tu lista, llévala en el celular y tacha lo que ya echaste al carrito. Te digo dónde te sale más barata.</p></div>
+  <div class="lacts"><button type="button" class="btn alt sm" id="lShare">Enviar por WhatsApp</button><button type="button" class="btn alt sm" id="lCopy">Copiar</button><button type="button" class="btn alt sm" id="lClear">Vaciar</button></div></div>
+ <form id="lAdd" class="ladd" autocomplete="off">
+  <div class="sugw"><input id="lq" maxlength="70" spellcheck="false" placeholder="Agrega un producto: arroz, aceite, jabón…" aria-label="Producto para la lista" role="combobox" aria-expanded="false" aria-controls="lsug" aria-autocomplete="list"><ul class="sug" id="lsug" role="listbox" hidden></ul></div>
+  <input id="lqty" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Cantidad">
+  <button class="btn" type="submit">Agregar</button>
+ </form>
+ <p class="msg" id="lMsg" aria-live="polite"></p>
+ <div id="lProg"></div>
+ <ul class="lista" id="lista"></ul>
+ <div id="lRes" class="lres"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap grid2">
@@ -247,7 +296,6 @@ function fillSelects(){
  $("fCity").innerHTML=opts(cs,st.fCity);$("fSector").innerHTML=opts(Object.keys(CIUDADES[st.fCity]||{}),st.fSector,"Todos los sectores");
  const ps=PRODUCTOS.filter(p=>p.c===st.cat);if(!ps.some(p=>p.id===st.prod))st.prod=ps[0].id;
  $("fProd").innerHTML=ps.map(p=>`<option value="${esc(p.id)}"${p.id===st.prod?" selected":""}>${esc(p.n)}</option>`).join("");
- $("prodList").innerHTML=PRODUCTOS.map(p=>`<option value="${esc(p.n)}"></option>`).join("");
  for(const b of $("fCat").children)b.setAttribute("aria-pressed",b.dataset.c===st.cat);
  for(const b of document.querySelectorAll(".sorts button"))b.setAttribute("aria-pressed",b.dataset.s===st.sort);
  if(!$("sCity").options.length){$("sCity").innerHTML=opts(cs,st.myCity);}
@@ -278,7 +326,7 @@ function render(){
   $("winner").innerHTML=`<div class="empty">Aún no hay precios de <b>${esc(prod.n)}</b> en ${esc(st.fSector||st.fCity)}. Toca <b>Buscar precio</b> en las tiendas de la lista para consultarlo y guardarlo.
    <p class="links" style="margin-top:12px"><a href="${shop(prod.n)}" target="_blank" rel="noopener">Ver precios en Google Shopping</a></p></div>`;
   $("rank").innerHTML=noRows||`<li class="empty">No hay tiendas de ${st.cat==="alimentos"?"alimentos":"tecnología"} en este filtro. Agrega una abajo.</li>`;
-  $("dataNote").textContent="";renderBasket();return;
+  $("dataNote").textContent="";renderLista();return;
  }
  const byP=[...list].sort((a,b)=>a.p-b.p||a.d-b.d);
  const best=byP[0],max=byP[byP.length-1].p,avg=list.reduce((s,o)=>s+o.p,0)/list.length;
@@ -304,25 +352,196 @@ function render(){
    <div class="find" data-find="${esc(o.t.id)}" hidden></div></li>`).join("")+noRows;
  const nEj=list.filter(o=>o.ej).length;
  $("dataNote").textContent=nEj?`${nEj} de ${list.length} precios son de ejemplo para probar la app; reemplázalos reportando el precio real.`:`${list.length} precios reportados por usuarios.`;
- renderBasket();
+ renderLista();
 }
-function renderBasket(){
- const ps=PRODUCTOS.filter(p=>p.c===st.cat);
- $("basketChecks").innerHTML=ps.map(p=>`<label><input type="checkbox" value="${esc(p.id)}"${st.basket.includes(p.id)?" checked":""}>${esc(p.n)}</label>`).join("");
- const sel=st.basket.filter(id=>ps.some(p=>p.id===id));
- if(!sel.length){$("basket").innerHTML=`<div class="empty">Marca al menos un producto.</div>`;return}
- const me=here();
- const rows=tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector)&&sells(t,st.cat)).map(t=>{
-  const have=sel.filter(id=>t.precios?.[id]?.p>0);
-  return {t,have:have.length,total:have.reduce((s,id)=>s+t.precios[id].p,0),d:hav(me,[t.lat,t.lng])};
- }).filter(r=>r.have).sort((a,b)=>(b.have-a.have)||(a.total-b.total));
- if(!rows.length){$("basket").innerHTML=`<div class="empty">No hay tiendas con esos productos en este filtro.</div>`;return}
- const full=rows.filter(r=>r.have===sel.length);
- const win=full[0];
- $("basket").innerHTML=`<table class="stack"><thead><tr><th>Tienda</th><th>Sector</th><th class="r">Distancia</th><th class="r">Productos</th><th class="r">Total</th></tr></thead><tbody>${
-  rows.slice(0,10).map(r=>`<tr class="${r===win?"win":""}"><td>${esc(r.t.nombre)}</td><td>${esc(r.t.sector)}</td><td class="r">${km(r.d)}</td><td class="r">${r.have} de ${sel.length}</td><td class="r">${cop(r.total)}</td></tr>`).join("")
- }</tbody></table>${win&&full.length>1?`<p class="note">Comprando todo en ${esc(win.t.nombre)} ahorras ${cop(full[full.length-1].total-win.total)} frente a la tienda completa más cara.</p>`:""}`;
+// ═══ 2026-11-28 · NOMBRES CORRECTOS AUNQUE SE ESCRIBAN MAL ═══
+// Catálogo de nombres sugeridos (además de los productos que ya tienen precios). Cada uno: [nombre, categoría, otras formas de decirlo].
+// El id sale del nombre ("u-"+slug), así dos personas que eligen la misma sugerencia comparten los precios.
+const ALIAS={arroz:"arros",huevos:"huevo",leche:"",aceite:"",cafe:"tinto",pollo:"pechuga",papa:"papas",azucar:"",
+ celular:"telefono movil smartphone",portatil:"computador laptop compu pc",tv:"televisor tele televison",audifonos:"audifono auriculares cascos",tablet:"ipad"};
+BASE.forEach(p=>{p.a=ALIAS[p.id]||""});
+const CATALOGO=[
+ ["Frijol cargamanto 500 g","alimentos","frijoles frisol"],["Lenteja 500 g","alimentos","lentejas"],["Garbanzo 500 g","alimentos","garbanzos"],
+ ["Pasta spaghetti 500 g","alimentos","espagueti fideos"],["Harina de maíz precocida 1 kg","alimentos","arepa harina pan"],["Harina de trigo 1 kg","alimentos",""],
+ ["Avena en hojuelas 500 g","alimentos",""],["Cereal 500 g","alimentos","zucaritas"],["Pan tajado","alimentos","pan bimbo"],["Arepas x5","alimentos","arepa"],
+ ["Galletas de soda","alimentos","galleta saltinas"],["Atún en lata 170 g","alimentos","atun"],["Sardinas en lata","alimentos","sardina"],
+ ["Salchichas x10","alimentos","salchicha"],["Jamón 250 g","alimentos","jamon"],["Queso campesino 500 g","alimentos","queso"],
+ ["Queso mozzarella 500 g","alimentos","mozarela queso"],["Mantequilla 250 g","alimentos",""],["Margarina 500 g","alimentos",""],
+ ["Yogur 1 L","alimentos","yogurt"],["Kumis 1 L","alimentos",""],["Leche deslactosada 1 L","alimentos",""],["Leche en polvo 400 g","alimentos",""],
+ ["Chocolate de mesa 500 g","alimentos","chocolate"],["Panela 500 g","alimentos",""],["Sal 1 kg","alimentos",""],["Salsa de tomate 400 g","alimentos","ketchup"],
+ ["Mayonesa 400 g","alimentos",""],["Carne de res molida 1 kg","alimentos","carne molida"],["Carne de res 1 kg","alimentos","carne"],
+ ["Carne de cerdo 1 kg","alimentos","chuleta cerdo marrano"],["Pollo entero 1 kg","alimentos","pollo"],["Muslos de pollo 1 kg","alimentos","pierna pollo"],
+ ["Tilapia 1 kg","alimentos","pescado mojarra"],["Plátano verde 1 kg","alimentos","platano"],["Plátano maduro 1 kg","alimentos","platano"],
+ ["Yuca 1 kg","alimentos",""],["Papa criolla 1 kg","alimentos","papa"],["Tomate chonto 1 kg","alimentos","tomate"],
+ ["Cebolla cabezona 1 kg","alimentos","cebolla"],["Cebolla larga","alimentos","cebolla junca"],["Zanahoria 1 kg","alimentos",""],["Ajo","alimentos",""],
+ ["Lechuga","alimentos",""],["Habichuela 500 g","alimentos","habichuelas judias"],["Pimentón","alimentos","pimenton"],["Pepino","alimentos","cohombro"],
+ ["Arveja 500 g","alimentos","alverja guisantes"],["Mazorca","alimentos","maiz choclo"],["Cilantro","alimentos",""],["Brócoli","alimentos","brocoli"],
+ ["Ahuyama 1 kg","alimentos","zapallo auyama"],["Papaya","alimentos",""],["Guayaba 1 kg","alimentos",""],["Maracuyá 1 kg","alimentos","maracuya"],
+ ["Lulo 1 kg","alimentos",""],["Uvas 500 g","alimentos","uva"],["Sandía","alimentos","patilla"],["Aguacate","alimentos","palta"],["Limón 1 kg","alimentos","limon"],["Banano 1 kg","alimentos","guineo"],
+ ["Manzana 1 kg","alimentos",""],["Naranja 1 kg","alimentos",""],["Mango 1 kg","alimentos",""],["Piña","alimentos","pina"],
+ ["Mora 500 g","alimentos",""],["Fresa 500 g","alimentos","fresas"],["Gaseosa 1,5 L","alimentos","coca cola"],["Agua 6 L","alimentos","botellon"],
+ ["Jugo en caja 1 L","alimentos","jugo"],["Cerveza x6","alimentos","pola"],["Café instantáneo 85 g","alimentos","cafe"],["Huevos AA x15","alimentos","huevo"],
+ ["Aceite de oliva 500 ml","alimentos","aceite"],["Detergente en polvo 1 kg","alimentos","fab ariel jabon ropa"],["Jabón de loza 500 g","alimentos","lavaloza axion"],
+ ["Jabón de baño x3","alimentos","jabon"],["Papel higiénico x12","alimentos","papel higienico"],["Crema dental","alimentos","pasta dientes colgate"],
+ ["Champú 400 ml","alimentos","shampoo"],["Desodorante","alimentos",""],["Toallas higiénicas","alimentos","toallas"],["Pañales etapa 3 x30","alimentos","panales"],
+ ["Suavizante 1 L","alimentos",""],["Blanqueador 1 L","alimentos","clorox cloro limpido"],["Servilletas","alimentos",""],["Bolsas de basura","alimentos","bolsas"],
+ ["Comida para perro 2 kg","alimentos","concentrado purina"],["Comida para gato 1 kg","alimentos","concentrado"],
+ ["Celular gama alta 256 GB","tecnologia","telefono smartphone"],["iPhone","tecnologia","ayfon"],["Smartwatch","tecnologia","reloj inteligente"],
+ ["Parlante Bluetooth","tecnologia","bafle altavoz"],["Mouse inalámbrico","tecnologia","raton maus"],["Teclado inalámbrico","tecnologia",""],
+ ["Monitor 24\"","tecnologia","pantalla"],["Cargador USB-C","tecnologia","cargador"],["Memoria USB 64 GB","tecnologia","usb"],
+ ["Disco duro externo 1 TB","tecnologia","disco"],["Impresora multifuncional","tecnologia","impresora"],["Router WiFi","tecnologia","wifi modem"],
+ ["Consola PlayStation 5","tecnologia","play ps5"],["Nintendo Switch","tecnologia",""],["Freidora de aire 4 L","tecnologia","air fryer freidora"],
+ ["Licuadora","tecnologia",""],["Nevera 250 L","tecnologia","refrigerador"],["Lavadora 18 kg","tecnologia",""],["Microondas","tecnologia",""],
+ ["Ventilador","tecnologia",""],["Aspiradora","tecnologia",""],["Cafetera","tecnologia",""],["Plancha de ropa","tecnologia","plancha"],
+ ["Olla arrocera","tecnologia","arrocera"],["Smart TV 32\"","tecnologia","televisor tele"],["Smart TV 65\" 4K","tecnologia","televisor tele"],
+ ["Cámara de seguridad WiFi","tecnologia","camara"],["Audífonos con cable","tecnologia","audifonos"]
+].map(([n,c,a])=>({id:"u-"+slug(n),n,c,a}));
+
+// Comparar por cómo SUENA (z/s/c, v/b, ll/y, h muda, letras dobles) y con tolerancia a 1-2 letras de error.
+const fon=s=>norm(s).replace(/ch/g,"ç").replace(/h/g,"").replace(/ll/g,"y").replace(/v/g,"b").replace(/z/g,"s").replace(/c(?=[ei])/g,"s").replace(/qu/g,"k").replace(/c/g,"k").replace(/x/g,"ks").replace(/ñ/g,"n").replace(/(.)\1+/g,"$1");
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+const tokCache=new Map();
+const toks=p=>{const k=p.id+"|"+p.n;let t=tokCache.get(k);if(!t){t=fon(p.n+" "+(p.a||"")).split(" ").filter(w=>w&&!/^\d/.test(w));tokCache.set(k,t)}return t};
+function puntaje(q,p){
+ const nq=norm(q),nn=norm(p.n);if(!nq)return 0;
+ if(nn===nq)return 200;
+ if(nn.startsWith(nq))return 150;
+ if((" "+nn).includes(" "+nq))return 130;
+ if(norm(p.a||"").split(" ").some(a=>a&&a.startsWith(nq)&&nq.length>=3))return 120;
+ const qt=fon(q).split(" ").filter(w=>w&&!/^\d/.test(w));if(!qt.length)return 0;
+ const nt=toks(p);let tot=0;
+ for(const t of qt){let best=0;
+  for(const w of nt){
+   if(w.startsWith(t)){best=Math.max(best,t.length>=2?1:.5);continue}
+   const tol=t.length<=2?0:t.length<=4?1:2;
+   const d=Math.min(lev(t,w),t.length<w.length?lev(t,w.slice(0,t.length)):9);
+   if(d<=tol)best=Math.max(best,1-d*.22)}
+  tot+=best}
+ const s=tot/qt.length;return s>=.6?Math.round(s*100):0;
 }
+function candidatos(){const m=new Map();for(const p of PRODUCTOS)m.set(p.id,p);for(const p of CATALOGO)if(!m.has(p.id))m.set(p.id,p);return[...m.values()]}
+const sugerir=(q,max=7)=>candidatos().map(p=>({p,s:puntaje(q,p)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.p.n.length-b.p.n.length).slice(0,max);
+const conPrecio=id=>tiendas.some(t=>t.precios?.[id]?.p>0);
+function resalta(n,q){const nq=norm(q),i=norm(n).indexOf(nq);return i<0||!nq?esc(n):esc(n.slice(0,i))+"<mark>"+esc(n.slice(i,i+nq.length))+"</mark>"+esc(n.slice(i+nq.length))}
+function resolver(raw){const r=sugerir(raw,1)[0];return r?{p:r.p,exact:r.s>=120}:{p:null}}
+function adivinaCat(raw){
+ const TEC=/\b(celular|telefono|iphone|samsung|xiaomi|motorola|portatil|laptop|computador|pc|tablet|ipad|tv|televisor|monitor|mouse|teclado|audifonos|airpods|parlante|cargador|cable|usb|memoria|disco|ssd|impresora|router|consola|play ?station|ps[345]|xbox|nintendo|switch|smartwatch|reloj inteligente|camara|freidora|licuadora|nevera|lavadora|microondas|plancha|ventilador|aspiradora|horno|cafetera)\b/;
+ const ALI=/\b(arroz|frijol|lenteja|atun|sardina|leche|queso|huevo|pan|harina|pasta|aceite|azucar|sal|cafe|chocolate|galleta|jugo|gaseosa|agua|cerveza|carne|res|cerdo|pollo|pescado|papa|yuca|platano|tomate|cebolla|fruta|verdura|cereal|avena|mantequilla|yogur|jabon|detergente|papel higienico|shampoo|crema dental)\b/;
+ const nn=norm(raw);return TEC.test(nn)&&!ALI.test(nn)?"tecnologia":ALI.test(nn)&&!TEC.test(nn)?"alimentos":st.cat;
+}
+// deja el producto disponible para todos (selects, formularios y la base compartida)
+function asegurar(p){
+ const ya=PRODUCTOS.find(x=>x.id===p.id);if(ya)return ya;
+ const nuevo={id:p.id,n:p.n.slice(0,70),c:p.c==="tecnologia"?"tecnologia":"alimentos",a:p.a||""};
+ PRODUCTOS=[...PRODUCTOS,nuevo];
+ if(db)db.doc("productos/"+nuevo.id).set({n:nuevo.n,c:nuevo.c}).catch(()=>{});
+ updProdForm();return nuevo;
+}
+function nuevoDesde(raw){raw=raw.trim().replace(/\s+/g," ");const s=slug(raw);if(!s||raw.length<2)return null;
+ const n=raw.charAt(0).toUpperCase()+raw.slice(1);return{id:"u-"+s,n:n.slice(0,70),c:adivinaCat(raw),a:""}}
+
+// lista desplegable reutilizable (buscador de arriba y la lista de mercado)
+function combo(inp,box,onPick){
+ let items=[],sel=-1;
+ const close=()=>{box.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant");sel=-1};
+ const pinta=()=>{
+  const q=inp.value.trim();if(q.length<2){close();return}
+  const r=sugerir(q);items=r.map(x=>x.p);
+  const dudoso=r.length&&r[0].s<120;
+  let h=dudoso?`<li class="sh">¿Quisiste decir…?</li>`:"";
+  h+=r.map((x,i)=>{const cp=conPrecio(x.p.id);return`<li role="option" id="${box.id}-${i}" data-i="${i}" aria-selected="${i===sel}"><span>${resalta(x.p.n,q)}</span><span class="ch${cp?" pr":""}">${cp?"con precios":x.p.c==="tecnologia"?"Tecnología":"Alimentos"}</span></li>`}).join("");
+  const exacto=r.some(x=>norm(x.p.n)===norm(q));
+  if(!exacto)h+=`<li role="option" id="${box.id}-new" data-i="new" aria-selected="${sel===items.length}" class="nw">＋ Usar «${esc(q)}» tal como lo escribí</li>`;
+  box.innerHTML=h;box.hidden=false;inp.setAttribute("aria-expanded","true");
+  const act=box.querySelector('[aria-selected="true"]');if(act){inp.setAttribute("aria-activedescendant",act.id);act.scrollIntoView({block:"nearest"})}
+ };
+ const total=()=>items.length+(box.querySelector('[data-i="new"]')?1:0);
+ inp.addEventListener("input",()=>{sel=-1;pinta()});
+ inp.addEventListener("focus",pinta);
+ inp.addEventListener("keydown",e=>{
+  if(box.hidden)return;const n=total();if(!n)return;
+  if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%n;pinta()}
+  else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+n)%n;pinta()}
+  else if(e.key==="Escape"){close()}
+  else if(e.key==="Enter"&&sel>=0){e.preventDefault();const p=sel<items.length?items[sel]:null,raw=inp.value.trim();close();onPick(p,raw)}
+ });
+ box.addEventListener("mousedown",e=>e.preventDefault());
+ box.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(!li)return;const p=li.dataset.i==="new"?null:items[+li.dataset.i],raw=inp.value.trim();close();onPick(p,raw)});
+ inp.addEventListener("blur",()=>setTimeout(close,150));
+ document.addEventListener("pointerdown",e=>{if(!box.hidden&&e.target!==inp&&!box.contains(e.target))close()});
+ return{close};
+}
+
+// ═══ 2026-11-28 · MI LISTA DE MERCADO ═══
+// Vive en este navegador (prec_lista). Cada renglón: {id, n, c, q (cantidad), ok (ya está en el carrito)}.
+let lista=ls.get("prec_lista",[]).filter(x=>x&&x.id&&x.n);
+const guardaLista=()=>ls.set("prec_lista",lista);
+const zonaTiendas=()=>tiendas.filter(t=>t.ciudad===st.fCity&&(!st.fSector||t.sector===st.fSector));
+function calculaLista(){
+ const zona=zonaTiendas(),me=here();
+ const mejor=id=>{let b=null;for(const t of zona){const v=t.precios?.[id]?.p;if(v>0&&(!b||v<b.p))b={t,p:v}}return b};
+ const rows=zona.map(t=>{let have=0,total=0;for(const x of lista){const v=t.precios?.[x.id]?.p;if(v>0){have++;total+=v*x.q}}return{t,have,total,d:hav(me,[t.lat,t.lng])}})
+  .filter(r=>r.have).sort((a,b)=>b.have-a.have||a.total-b.total);
+ let split=0,cubre=0;const donde=new Set();
+ for(const x of lista){const b=mejor(x.id);if(b){split+=b.p*x.q;cubre++;donde.add(b.t.id)}}
+ return{mejor,rows,win:rows[0],split,cubre,nTiendas:donde.size};
+}
+function renderLista(){
+ const L=$("lista");
+ if(!lista.length){L.innerHTML=`<li class="empty">Tu lista está vacía. Escribe arriba lo que necesitas; si no sabes cómo se escribe, igual te sugiero el nombre correcto.</li>`;$("lProg").innerHTML="";$("lRes").innerHTML="";return}
+ const c=calculaLista(),hechos=lista.filter(x=>x.ok).length,zonaTxt=esc(st.fSector||st.fCity);
+ $("lProg").innerHTML=`<div class="lprog"><span>${hechos} de ${lista.length} en el carrito</span><div class="bar"><i style="width:${Math.round(hechos/lista.length*100)}%;background:linear-gradient(90deg,#34d399,var(--ok))"></i></div></div>`;
+ L.innerHTML=lista.map((x,i)=>{const b=c.mejor(x.id);return`<li class="li${x.ok?" ok":""}" data-i="${i}">
+  <input type="checkbox" class="ck"${x.ok?" checked":""} aria-label="Ya lo tengo: ${esc(x.n)}">
+  <div><div class="nm">${esc(x.n)}</div><div class="bp">${b?`Más barato: <b>${cop(b.p)}</b> en ${esc(b.t.nombre)}${x.q>1?` · ${x.q} = ${cop(b.p*x.q)}`:""}`:`Sin precio en ${zonaTxt} todavía`}</div></div>
+  <div class="qty"><button type="button" data-q="-1" aria-label="Uno menos de ${esc(x.n)}">−</button><span>${x.q}</span><button type="button" data-q="1" aria-label="Uno más de ${esc(x.n)}">+</button></div>
+  <button type="button" class="del" data-del aria-label="Quitar ${esc(x.n)} de la lista">×</button></li>`}).join("");
+ if(!c.win){$("lRes").innerHTML=`<div class="empty">Aún no hay precios de estos productos en ${zonaTxt}. Repórtalos abajo o con «Buscar precio» y aquí verás dónde te sale más barato.</div>`;return}
+ const w=c.win;
+ $("lRes").innerHTML=`<div class="lwin"><div class="lbox"><small>Todo en una tienda</small><b>${cop(w.total)}</b><span>${esc(w.t.nombre)} · ${w.have} de ${lista.length} productos · a ${km(w.d)}</span></div>
+  ${c.nTiendas>1?`<div class="lbox split"><small>Cada cosa donde está más barata</small><b>${cop(c.split)}</b><span>${c.cubre} productos en ${c.nTiendas} tiendas${w.have===c.cubre&&w.total>c.split?` · ahorras ${cop(w.total-c.split)}`:""}</span></div>`:""}</div>
+  <table class="stack"><thead><tr><th>Tienda</th><th>Sector</th><th class="r">Distancia</th><th class="r">Productos</th><th class="r">Total</th></tr></thead><tbody>${
+  c.rows.slice(0,8).map(r=>`<tr class="${r===w?"win":""}"><td>${esc(r.t.nombre)}</td><td>${esc(r.t.sector)}</td><td class="r">${km(r.d)}</td><td class="r">${r.have} de ${lista.length}</td><td class="r">${cop(r.total)}</td></tr>`).join("")}</tbody></table>`;
+}
+function agregarALista(p,q){
+ p=asegurar(p);q=Math.max(1,Math.min(99,Math.round(q)||1));
+ const it=lista.find(x=>x.id===p.id);
+ if(it){it.q=Math.min(99,it.q+q);it.ok=false}else lista.push({id:p.id,n:p.n,c:p.c,q,ok:false});
+ guardaLista();renderLista();
+}
+function textoLista(){
+ const c=calculaLista();
+ const ls_=lista.map(x=>{const b=c.mejor(x.id);return`${x.ok?"✅":"⬜"} ${x.q>1?x.q+" × ":""}${x.n}${b?` — ${cop(b.p)} en ${b.t.nombre}`:""}`});
+ let t="🛒 Mi lista de mercado\n\n"+ls_.join("\n");
+ if(c.win)t+=`\n\nTodo en ${c.win.t.nombre}: ${cop(c.win.total)} (${c.win.have} de ${lista.length} productos)`;
+ return t+"\n\n"+location.origin+location.pathname;
+}
+const lCombo=combo($("lq"),$("lsug"),(p,raw)=>{
+ if(!p)p=nuevoDesde(raw);
+ if(!p){$("lMsg").textContent="Usa letras o números en el nombre.";return}
+ agregarALista(p,+$("lqty").value);$("lMsg").textContent=`Agregué «${p.n}».`;$("lq").value="";$("lqty").value=1;$("lq").focus();
+});
+$("lAdd").onsubmit=e=>{
+ e.preventDefault();lCombo.close();
+ const raw=$("lq").value.trim().replace(/\s+/g," "),m=$("lMsg");
+ if(raw.length<2){m.textContent="Escribe el nombre del producto.";return}
+ const r=resolver(raw);let p=r.p;
+ m.textContent=p&&!r.exact?`Agregué «${p.n}» (escribiste «${raw}»). Si no era, quítalo y elige otra opción de la lista.`:"";
+ if(!p)p=nuevoDesde(raw);
+ if(!p){m.textContent="Usa letras o números en el nombre.";return}
+ agregarALista(p,+$("lqty").value);if(!m.textContent)m.textContent=`Agregué «${p.n}».`;
+ $("lq").value="";$("lqty").value=1;
+};
+$("lista").addEventListener("change",e=>{const li=e.target.closest(".li");if(!li||!e.target.classList.contains("ck"))return;lista[+li.dataset.i].ok=e.target.checked;guardaLista();renderLista()});
+$("lista").addEventListener("click",e=>{const li=e.target.closest(".li");if(!li)return;const x=lista[+li.dataset.i];
+ const q=e.target.closest("[data-q]");if(q){x.q=Math.max(1,Math.min(99,x.q+ +q.dataset.q));guardaLista();renderLista();return}
+ if(e.target.closest("[data-del]")){lista.splice(+li.dataset.i,1);guardaLista();renderLista();$("lMsg").textContent=`Quité «${x.n}».`}});
+$("lShare").onclick=()=>{if(!lista.length){$("lMsg").textContent="Primero agrega productos a la lista.";return}window.open("https://wa.me/?text="+encodeURIComponent(textoLista()),"_blank","noopener")};
+$("lCopy").onclick=async()=>{if(!lista.length){$("lMsg").textContent="Primero agrega productos a la lista.";return}
+ try{await navigator.clipboard.writeText(textoLista());$("lMsg").textContent="Lista copiada. Pégala donde quieras."}catch(e){$("lMsg").textContent="No pude copiar desde aquí; usa «Enviar por WhatsApp»."}};
+$("lClear").onclick=()=>{if(!lista.length)return;if(!confirm("¿Vaciar toda la lista de mercado?"))return;lista=[];guardaLista();renderLista();$("lMsg").textContent="Lista vacía."};
 function fillForms(){
  const cur=$("pStore").value;
  const ts=[...tiendas].sort((a,b)=>(a.ciudad+a.nombre).localeCompare(b.ciudad+b.nombre));
@@ -375,28 +594,28 @@ $("rank").onclick=e=>{
  box.querySelector("input").focus();
 };
 
-// buscar cualquier artículo
-$("fSearch").onsubmit=async e=>{
- e.preventDefault();
- const raw=$("q").value.trim().replace(/\s+/g," "),m=$("qMsg");
- if(raw.length<2){m.textContent="Escribe el nombre del artículo.";return}
- const part=PRODUCTOS.filter(p=>norm(p.n).includes(norm(raw)));
- const found=PRODUCTOS.find(p=>norm(p.n)===norm(raw))||(part.length===1?part[0]:null);
- if(found){st.cat=found.c;st.prod=found.id;m.textContent="";fillSelects();render();$("winner").scrollIntoView({behavior:"smooth",block:"start"});return}
- const id="u-"+slug(raw);
- if(id==="u-"){m.textContent="Usa letras o números en el nombre.";return}
- // si el nombre suena a tecnología o a mercado, va a esa categoría aunque el filtro esté en la otra
- const TEC=/\b(celular|telefono|iphone|samsung|xiaomi|motorola|portatil|laptop|computador|pc|tablet|ipad|tv|televisor|monitor|mouse|teclado|audifonos|airpods|parlante|cargador|cable|usb|memoria|disco|ssd|impresora|router|consola|play ?station|ps[345]|xbox|nintendo|switch|smartwatch|reloj inteligente|camara|freidora|licuadora|nevera|lavadora|microondas|plancha|ventilador|aspiradora|horno|cafetera)\b/;
- const ALI=/\b(arroz|frijol|lenteja|atun|sardina|leche|queso|huevo|pan|harina|pasta|aceite|azucar|sal|cafe|chocolate|galleta|jugo|gaseosa|agua|cerveza|carne|res|cerdo|pollo|pescado|papa|yuca|platano|tomate|cebolla|fruta|verdura|cereal|avena|mantequilla|yogur|jabon|detergente|papel higienico|shampoo|crema dental)\b/;
- const nn=norm(raw),cat=TEC.test(nn)&&!ALI.test(nn)?"tecnologia":ALI.test(nn)&&!TEC.test(nn)?"alimentos":st.cat;
- st.cat=cat;
- const nuevo={id,n:raw.slice(0,70),c:cat};
- PRODUCTOS=[...PRODUCTOS.filter(p=>p.id!==id),nuevo];
- st.prod=id;fillSelects();render();
- m.textContent=`Nuevo artículo en ${st.cat==="alimentos"?"Alimentos":"Tecnología"}. Toca "Buscar precio" en las tiendas para consultarlo.`;
- $("winner").scrollIntoView({behavior:"smooth",block:"start"});
- if(db){try{await db.doc("productos/"+id).set({n:nuevo.n,c:nuevo.c})}catch(err){m.textContent+=" (No se pudo guardar para otros usuarios.)"}}
+// buscar cualquier artículo (con sugerencias y corrección de nombres)
+let ultimoTexto="";
+function verProd(p,msg){
+ p=asegurar(p);st.cat=p.c;st.prod=p.id;$("q").value=p.n;$("qMsg").innerHTML=msg||"";
+ fillSelects();render();$("winner").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function crearYVer(raw){
+ const p=nuevoDesde(raw);
+ if(!p){$("qMsg").textContent="Usa letras o números en el nombre.";return}
+ verProd(p,`Nuevo artículo en ${p.c==="alimentos"?"Alimentos":"Tecnología"}. Toca «Buscar precio» en las tiendas para consultarlo.`);
+}
+const qCombo=combo($("q"),$("qsug"),(p,raw)=>{if(p)verProd(p);else crearYVer(raw)});
+$("fSearch").onsubmit=e=>{
+ e.preventDefault();qCombo.close();
+ const raw=$("q").value.trim().replace(/\s+/g," ");
+ if(raw.length<2){$("qMsg").textContent="Escribe el nombre del artículo.";return}
+ const r=resolver(raw);
+ if(r.p&&r.exact)return verProd(r.p);
+ if(r.p){ultimoTexto=raw;return verProd(r.p,`Te muestro <b>${esc(r.p.n)}</b> (escribiste «${esc(raw)}»). <span class="fixmsg"><button type="button" data-crear>No era eso: buscar «${esc(raw)}» como artículo nuevo</button></span>`)}
+ crearYVer(raw);
 };
+$("qMsg").onclick=e=>{if(e.target.closest("[data-crear]"))crearYVer(ultimoTexto)};
 
 // eventos
 $("myCity").onchange=e=>{st.myCity=e.target.value;st.mySector=Object.keys(CIUDADES[st.myCity])[0];myPos=null;st.fCity=st.myCity;st.fSector="";$("gpsMsg").textContent="";fillSelects();render()};
@@ -406,7 +625,6 @@ $("fSector").onchange=e=>{st.fSector=e.target.value;render()};
 $("fProd").onchange=e=>{st.prod=e.target.value;render()};
 $("fCat").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.cat=b.dataset.c;fillSelects();render()};
 document.querySelector(".sorts").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sort=b.dataset.s;fillSelects();render()};
-$("basketChecks").onchange=e=>{const v=e.target.value;st.basket=e.target.checked?[...new Set([...st.basket,v])]:st.basket.filter(x=>x!==v);render()};
 $("sCity").onchange=()=>{$("sSector").innerHTML=opts(Object.keys(CIUDADES[$("sCity").value]),"")};
 $("pStore").onchange=updProdForm;
 $("gps").onclick=()=>{
